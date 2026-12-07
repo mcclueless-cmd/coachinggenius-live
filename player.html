@@ -1,0 +1,478 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<meta name="referrer" content="no-referrer">
+<meta name="color-scheme" content="light dark">
+<title>My Stats</title>
+<style>
+  :root {
+    --team: #C45A26; --team-dark: #7a3415; --on-team: #fff;
+    --accent-l: #C45A26; --accent-d: #E07A45; --accent: var(--accent-l);
+    --page: #F2F2F7; --card: #FFFFFF; --ink: #111114; --ink2: #63636B; --ink3: #9A9AA2; --line: #E6E6EB;
+    --inset: #F2F2F6; --track: #E9E9EE;
+    --win: #1F8A42; --loss: #C9372C; --up: #1F8A42; --down: #C9372C;
+    --gold1: #FBE08A; --gold2: #E2A824; --gold-ink: #4A3300;
+    --shadow: 0 1px 2px rgba(0,0,0,.05), 0 6px 20px rgba(0,0,0,.05);
+  }
+  @media (prefers-color-scheme: dark) {
+    :root { --accent: var(--accent-d);
+      --page: #0E1013; --card: #1A1C21; --ink: #F4F4F6; --ink2: #A3A6AF; --ink3: #6E727C; --line: #2A2D34;
+      --inset: #23262C; --track: #2C2F36; --win: #4CC06D; --loss: #F0675C; --up: #4CC06D; --down: #F0675C;
+      --shadow: none; }
+  }
+  * { box-sizing: border-box; }
+  html { -webkit-text-size-adjust: 100%; }
+  body { margin: 0; background: var(--page); color: var(--ink);
+    font: 16px/1.35 -apple-system, BlinkMacSystemFont, "SF Pro Text", "Helvetica Neue", Arial, sans-serif;
+    font-variant-numeric: tabular-nums; }
+  .num-font { font-family: ui-rounded, "SF Pro Rounded", -apple-system, sans-serif; }
+  .wrap { max-width: 560px; margin: 0 auto; padding: 0 14px; }
+
+  /* Header */
+  header { position: relative; overflow: hidden; color: var(--on-team);
+    background: linear-gradient(155deg, var(--team) 0%, var(--team-dark) 100%);
+    padding: calc(18px + env(safe-area-inset-top)) 0 64px; }
+  header .court { position: absolute; right: -60px; top: -30px; width: 300px; height: 300px; opacity: .13; pointer-events: none; }
+  header .jersey { position: absolute; right: 10px; bottom: 4px; font-weight: 900; font-size: 150px; line-height: 1;
+    letter-spacing: -6px; opacity: .14; pointer-events: none; }
+  .brand { display: flex; align-items: center; gap: 10px; position: relative; }
+  .logo { width: 40px; height: 40px; border-radius: 12px; background: #fff; display: grid; place-items: center;
+    overflow: hidden; flex: none; box-shadow: 0 2px 8px rgba(0,0,0,.18); }
+  .logo img { width: 100%; height: 100%; object-fit: contain; padding: 3px; }
+  .logo.letter { background: rgba(255,255,255,.16); border: 2px solid currentColor; font-weight: 900; font-size: 20px; box-shadow: none; }
+  .brand-name { font-weight: 800; font-size: 15px; line-height: 1.15; }
+  .brand-sub { font-size: 12px; font-weight: 700; opacity: .8; letter-spacing: .4px; text-transform: uppercase; }
+  .who { position: relative; margin-top: 22px; }
+  .who h1 { margin: 0; font-size: 34px; line-height: 1.05; font-weight: 900; letter-spacing: -.6px; max-width: 80%; }
+  .who .line { margin-top: 8px; display: flex; gap: 8px; flex-wrap: wrap; }
+  .pill { display: inline-flex; align-items: center; gap: 6px; padding: 5px 10px; border-radius: 99px;
+    background: rgba(255,255,255,.16); font-size: 13px; font-weight: 800; }
+  .on-light .pill { background: rgba(0,0,0,.08); }
+
+  main { margin-top: -44px; position: relative; padding-bottom: calc(30px + env(safe-area-inset-bottom)); }
+  .card { background: var(--card); border-radius: 20px; padding: 16px; box-shadow: var(--shadow); margin-bottom: 14px; }
+  .card-title { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; margin-bottom: 4px; }
+  .card-title h2 { margin: 0; font-size: 13px; font-weight: 800; letter-spacing: .7px; text-transform: uppercase; color: var(--ink2); }
+  .card-title .aside { font-size: 13px; color: var(--ink3); font-weight: 700; }
+  .hint { color: var(--ink2); font-size: 13px; margin: 2px 0 12px; }
+
+  /* Badges */
+  .badges { display: flex; flex-wrap: wrap; gap: 8px; }
+  .badge { display: inline-flex; align-items: center; gap: 7px; padding: 7px 12px 7px 8px; border-radius: 12px;
+    font-size: 14px; font-weight: 800; line-height: 1.1; }
+  .badge svg { width: 22px; height: 22px; flex: none; }
+  .badge small { display: block; font-size: 11px; font-weight: 700; opacity: .75; letter-spacing: .2px; }
+  .badge.gold { background: linear-gradient(135deg, var(--gold1), var(--gold2)); color: var(--gold-ink);
+    box-shadow: 0 2px 8px rgba(226,168,36,.35), inset 0 1px 0 rgba(255,255,255,.6); }
+  .badge.rank { background: var(--inset); color: var(--ink); }
+  .badge.rank .medal { width: 22px; height: 22px; border-radius: 50%; display: grid; place-items: center;
+    font-size: 12px; font-weight: 900; color: #fff; flex: none; }
+  .medal.r2 { background: linear-gradient(135deg, #C9CDD4, #8C929C); }
+  .medal.r3 { background: linear-gradient(135deg, #E2A77A, #A8683C); }
+
+  /* Latest game */
+  .matchup { display: flex; align-items: center; gap: 12px; }
+  .opp-dot { width: 40px; height: 40px; border-radius: 12px; display: grid; place-items: center; color: #fff;
+    font-weight: 900; font-size: 17px; flex: none; }
+  .matchup .o { flex: 1; min-width: 0; }
+  .matchup .o b { display: block; font-size: 18px; font-weight: 800; line-height: 1.15; overflow-wrap: anywhere; }
+  .matchup .o span { color: var(--ink2); font-size: 13px; font-weight: 600; }
+  .result { padding: 6px 10px; border-radius: 10px; font-weight: 900; font-size: 15px; white-space: nowrap; color: #fff; }
+  .result.W { background: var(--win); } .result.L { background: var(--loss); } .result.T { background: var(--ink3); }
+  .hero { display: grid; grid-template-columns: 1.15fr 2fr; gap: 10px; margin-top: 14px; }
+  .hero-pts { border-radius: 16px; padding: 12px; color: var(--on-team);
+    background: linear-gradient(155deg, var(--team), var(--team-dark)); display: flex; flex-direction: column; justify-content: space-between; }
+  .hero-pts b { font-size: 60px; font-weight: 900; line-height: .95; letter-spacing: -2px; }
+  .hero-pts span { font-size: 12px; font-weight: 800; letter-spacing: .8px; opacity: .85; }
+  .mini { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .tile { background: var(--inset); border-radius: 14px; padding: 9px 10px; }
+  .tile b { display: block; font-size: 26px; font-weight: 900; line-height: 1; }
+  .tile span { font-size: 11px; font-weight: 800; letter-spacing: .6px; color: var(--ink2); }
+  .shotline { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin-top: 10px; text-align: center; }
+  .shotline div { font-size: 12px; font-weight: 800; color: var(--ink2); letter-spacing: .4px; }
+  .shotline strong { display: block; font-size: 17px; color: var(--ink); letter-spacing: 0; }
+  .game-badges { margin-top: 12px; }
+
+  /* Last game vs season */
+  .vs-list { display: grid; gap: 10px; margin-top: 6px; }
+  .vs { display: grid; grid-template-columns: 76px 1fr 76px; align-items: center; gap: 10px; }
+  .vs .lab { font-size: 14px; font-weight: 700; }
+  .vs .bar { position: relative; height: 12px; border-radius: 6px; background: var(--track); }
+  .vs .fill { position: absolute; left: 0; top: 0; bottom: 0; border-radius: 6px; background: var(--accent); width: 0; transition: width .8s cubic-bezier(.2,.8,.2,1); }
+  .vs .avg { position: absolute; top: -4px; bottom: -4px; width: 3px; border-radius: 2px; background: var(--ink); }
+  .delta { justify-self: end; font-size: 13px; font-weight: 900; padding: 4px 8px; border-radius: 8px; white-space: nowrap; }
+  .delta.up { color: var(--up); background: color-mix(in srgb, var(--up) 14%, transparent); }
+  .delta.down { color: var(--down); background: color-mix(in srgb, var(--down) 14%, transparent); }
+  .delta.even { color: var(--ink2); background: var(--inset); }
+  .legend { display: flex; flex-wrap: wrap; gap: 6px 14px; font-size: 12px; color: var(--ink2); font-weight: 700; margin-top: 12px; }
+  .legend i { display: inline-block; width: 12px; height: 12px; border-radius: 3px; vertical-align: -2px; margin-right: 5px; }
+
+  /* Season numbers */
+  .season-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+  .season-grid .tile { text-align: center; padding: 12px 6px; }
+  .season-grid .tile b { font-size: 24px; }
+  .season-grid .tile.main b { color: var(--accent); }
+
+  /* Charts */
+  svg.chart { width: 100%; height: auto; display: block; overflow: visible; }
+  svg.chart text { font-family: -apple-system, sans-serif; font-variant-numeric: tabular-nums; }
+  .rings { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; text-align: center; }
+  .ring svg { width: 100%; max-width: 110px; height: auto; display: block; margin: 0 auto; }
+  .ring .arc { transition: stroke-dashoffset 1s cubic-bezier(.2,.8,.2,1); }
+  .ring .name { font-size: 13px; font-weight: 800; margin-top: 4px; }
+  .ring .made { font-size: 12px; color: var(--ink2); font-weight: 600; }
+  .grow { transform-origin: bottom; transform-box: fill-box; animation: grow .7s cubic-bezier(.2,.8,.2,1) both; }
+  @keyframes grow { from { transform: scaleY(0); } }
+  .cmp { display: grid; gap: 14px; margin-top: 4px; }
+  .cmp-row .top { display: flex; justify-content: space-between; font-size: 14px; font-weight: 700; margin-bottom: 6px; }
+  .cmp-row .top span { color: var(--ink2); font-weight: 600; }
+  .cmp-row .b { height: 12px; border-radius: 6px; margin-top: 4px; width: 0; transition: width .8s cubic-bezier(.2,.8,.2,1); }
+  .cmp-row .you { background: var(--accent); }
+  .cmp-row .team { background: var(--ink3); opacity: .55; }
+  .cmp-row .track { background: var(--track); border-radius: 6px; }
+  .cmp-row .callout { font-size: 12px; font-weight: 800; color: var(--up); margin-top: 6px; }
+
+  /* Game list */
+  .row { padding: 12px 0; border-top: 1px solid var(--line); cursor: pointer; -webkit-tap-highlight-color: transparent; }
+  .row:first-of-type { border-top: 0; }
+  .row-top { display: grid; grid-template-columns: 50px 1fr auto; gap: 10px; align-items: center; }
+  .row .d { color: var(--ink2); font-size: 12px; font-weight: 800; text-align: center; line-height: 1.1; }
+  .row .d b { display: block; font-size: 18px; color: var(--ink); }
+  .row .o { min-width: 0; }
+  .row .o div:first-child { font-weight: 800; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .row .o .s { font-size: 13px; color: var(--ink2); font-weight: 600; margin-top: 2px; }
+  .row .o .s b { color: var(--ink); }
+  .row .r { font-size: 13px; font-weight: 900; text-align: right; }
+  .row .r.W { color: var(--win); } .row .r.L { color: var(--loss); } .row .r.T { color: var(--ink2); }
+  .row .star { width: 15px; height: 15px; vertical-align: -2px; margin-left: 4px; }
+  .row .chev { width: 12px; height: 12px; color: var(--ink3); transition: transform .2s; margin-left: 4px; vertical-align: 0; }
+  .row.open .chev { transform: rotate(90deg); }
+  .more { display: none; margin: 10px 0 0 60px; }
+  .row.open .more { display: block; }
+  .more .grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
+  .more .grid div { background: var(--inset); border-radius: 10px; padding: 6px 4px; text-align: center; font-size: 11px; font-weight: 800; color: var(--ink2); }
+  .more .grid b { display: block; font-size: 16px; color: var(--ink); }
+  .more .badges { margin-top: 8px; }
+  .more .badge { font-size: 12px; padding: 5px 9px 5px 6px; }
+  .more .badge svg, .more .badge .medal { width: 18px; height: 18px; }
+
+  .msg { text-align: center; color: var(--ink2); padding: 60px 20px; font-weight: 600; }
+  footer { text-align: center; color: var(--ink3); font-size: 12px; margin-top: 18px; font-weight: 600; }
+  @media (prefers-reduced-motion: reduce) { .grow { animation: none; } .fill, .b, .ring .arc { transition: none !important; } }
+  @media (min-width: 600px) { .who h1 { font-size: 40px; } }
+</style>
+</head>
+<body>
+<div id="app"><div class="msg">Loading your stats…</div></div>
+<script>
+// A player's own stats page. The coach's iPad saves it in the app's iCloud public database;
+// the link is player.html?p=<secret code> (&env=dev for builds made from Xcode).
+const CLOUD = {
+  container: "iCloud.Tballs.BasketballGenius",
+  // Web tokens from CloudKit Console → Tokens & Keys. Read-only; safe to put in a page.
+  token: "e7a25090be460d1fc5b582f9ebbf79198e5c25e0939636fd522b94a94662808c",
+  devToken: "7edfd6362044f37a462c6154a6b11fb6686c4a975b9d42096a5a0959b348f19a"
+};
+function param(name) { try { return new URLSearchParams(location.search).get(name) || ""; } catch (e) { return ""; } }
+function esc(v) { return String(v == null ? "" : v).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;","'":"&#39;"}[c])); }
+function n(v) { const x = Number(v); return isFinite(x) ? x : 0; }
+function pctNum(m, a) { return a > 0 ? Math.round(100 * m / a) : null; }
+function per(t, g) { return g > 0 ? t / g : 0; }
+function one(v) { return (Math.round(v * 10) / 10).toFixed(1); }
+function safeColor(c, fallback) { return /^#[0-9a-fA-F]{6}$/.test(c || "") ? c : fallback; }
+function safeLogo(s) { return /^data:image\/(png|jpeg);base64,[A-Za-z0-9+/=]+$/.test(s || "") ? s : ""; }
+
+// Color helpers, so any team color stays readable.
+function rgb(hex) { const v = parseInt(hex.slice(1), 16); return [v >> 16 & 255, v >> 8 & 255, v & 255]; }
+function hex(c) { return "#" + c.map(x => Math.max(0, Math.min(255, Math.round(x))).toString(16).padStart(2, "0")).join(""); }
+function lum(h) { return rgb(h).map(x => { x /= 255; return x <= .03928 ? x / 12.92 : Math.pow((x + .055) / 1.055, 2.4); })
+  .reduce((s, x, i) => s + x * [.2126, .7152, .0722][i], 0); }
+function contrast(a, b) { const [x, y] = [lum(a), lum(b)].sort((p, q) => q - p); return (x + .05) / (y + .05); }
+function mix(a, b, t) { const p = rgb(a), q = rgb(b); return hex(p.map((v, i) => v + (q[i] - v) * t)); }
+function readableOn(color, bg) { let c = color, t = 0; const toward = lum(bg) > .5 ? "#000000" : "#ffffff";
+  while (contrast(c, bg) < 3.2 && t < 1) { t += .08; c = mix(color, toward, t); } return c; }
+
+const STAR = `<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="11" fill="#fff" fill-opacity=".55"/><path d="M12 4.6l2.2 4.6 5 .6-3.7 3.4 1 5-4.5-2.5-4.5 2.5 1-5L4.8 9.8l5-.6z" fill="currentColor"/></svg>`;
+const SMALL_STAR = `<svg class="star" viewBox="0 0 24 24" aria-label="Led the team"><path d="M12 2.5l2.9 6 6.6.8-4.9 4.5 1.3 6.6L12 17.1l-5.9 3.3 1.3-6.6L2.5 9.3l6.6-.8z" fill="#E2A824"/></svg>`;
+const CHEV = `<svg class="chev" viewBox="0 0 12 12" aria-hidden="true"><path d="M4 2l4 4-4 4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
+const COURT = `<svg class="court" viewBox="0 0 300 300" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="6">
+  <circle cx="150" cy="150" r="140"/><circle cx="150" cy="150" r="60"/><path d="M10 150h280"/></svg>`;
+
+function ordinal(r) { return r === 1 ? "1st" : r === 2 ? "2nd" : "3rd"; }
+function badge(rank, scope) {
+  // scope: "season" or "game"
+  const label = esc(rank.stat);
+  if (rank.rank === 1) {
+    const title = rank.tied ? (scope === "game" ? "Tied for team high" : "Tied for team lead") : (scope === "game" ? "Team high" : "Team leader");
+    return `<div class="badge gold">${STAR}<div>${label}<small>${title}</small></div></div>`;
+  }
+  const title = `${rank.tied ? "Tied " : ""}${ordinal(rank.rank)} on team`;
+  return `<div class="badge rank"><span class="medal r${rank.rank}">${rank.rank}</span><div>${label}<small>${title}</small></div></div>`;
+}
+function badges(list, scope) {
+  const ranks = (list || []).filter(r => r && r.rank >= 1 && r.rank <= 3).sort((a, b) => a.rank - b.rank);
+  return ranks.length ? `<div class="badges">${ranks.map(r => badge(r, scope)).join("")}</div>` : "";
+}
+
+function shortDate(g) {
+  const d = g.date ? new Date(g.date) : null;
+  if (d && !isNaN(d)) return { m: d.toLocaleDateString("en-US", { month: "short" }), d: d.getDate(), md: `${d.getMonth() + 1}/${d.getDate()}` };
+  const parts = String(g.dateLabel || "").replace(/,.*$/, "").split(" ");
+  return { m: parts[0] || "", d: parts[1] || "", md: (parts[0] || "") + " " + (parts[1] || "") };
+}
+
+// Points per game: one bar per game, oldest on the left, newest highlighted, dashed season average.
+function pointsChart(games, average) {
+  const list = games.slice(0, 12).reverse();
+  const W = 340, H = 180, top = 22, bottom = 22, left = 4, right = 4;
+  const maxV = Math.max(4, average, ...list.map(g => n(g.pts))) * 1.12;
+  const slot = (W - left - right) / list.length;
+  const bw = Math.min(30, slot * .62);
+  const y = v => top + (H - top - bottom) * (1 - v / maxV);
+  const bars = list.map((g, i) => {
+    const latest = i === list.length - 1;
+    const x = left + slot * i + (slot - bw) / 2, v = n(g.pts), yy = y(v), h = Math.max(2, H - bottom - yy);
+    return `<rect class="grow" style="animation-delay:${i * 40}ms" x="${x.toFixed(1)}" y="${(H - bottom - h).toFixed(1)}" width="${bw.toFixed(1)}" height="${h.toFixed(1)}" rx="5"
+        fill="var(--accent)" fill-opacity="${latest ? 1 : .38}"/>
+      <text x="${(x + bw / 2).toFixed(1)}" y="${(H - bottom - h - 6).toFixed(1)}" text-anchor="middle" font-size="12" font-weight="${latest ? 900 : 700}" fill="var(--ink${latest ? "" : "2"})">${v}</text>
+      <text x="${(x + bw / 2).toFixed(1)}" y="${H - 5}" text-anchor="middle" font-size="10" font-weight="700" fill="var(--ink3)">${esc(shortDate(g).md)}</text>`;
+  }).join("");
+  const ay = y(average);
+  const avgLine = average > 0 ? `<line x1="${left}" x2="${W - right}" y1="${ay.toFixed(1)}" y2="${ay.toFixed(1)}" stroke="var(--ink)" stroke-opacity=".55" stroke-width="1.5" stroke-dasharray="5 5"/>
+` : "";
+  return `<svg class="chart" viewBox="0 0 ${W} ${H}" role="img" aria-label="Points in each game">
+    <line x1="${left}" x2="${W - right}" y1="${H - bottom}" y2="${H - bottom}" stroke="var(--line)" stroke-width="1.5"/>${bars}${avgLine}</svg>`;
+}
+
+function ring(name, made, att) {
+  const p = pctNum(made, att), r = 40, C = 2 * Math.PI * r;
+  const off = C * (1 - (p || 0) / 100);
+  return `<div class="ring"><svg viewBox="0 0 100 100" role="img" aria-label="${name} ${p == null ? "no shots" : p + " percent"}">
+      <circle cx="50" cy="50" r="${r}" fill="none" stroke="var(--track)" stroke-width="11"/>
+      <circle class="arc" cx="50" cy="50" r="${r}" fill="none" stroke="var(--accent)" stroke-width="11" stroke-linecap="round"
+        stroke-dasharray="${C.toFixed(2)}" stroke-dashoffset="${C.toFixed(2)}" data-off="${off.toFixed(2)}" transform="rotate(-90 50 50)"/>
+      <text x="50" y="${p == null ? 57 : 56}" text-anchor="middle" font-size="${p == null ? 22 : 21}" font-weight="900" fill="var(--ink)">${p == null ? "–" : p + "%"}</text>
+    </svg><div class="name">${name}</div><div class="made">${made} of ${att}</div></div>`;
+}
+
+function compare(label, you, team) {
+  const max = Math.max(you, team, .1) * 1.08;
+  const ahead = you > team && team > 0 ? `<div class="callout">▲ ${one(you - team)} more than the average teammate</div>` : "";
+  return `<div class="cmp-row"><div class="top">${label}<span>You <b style="color:var(--ink)">${one(you)}</b> · Team avg ${one(team)}</span></div>
+    <div class="track"><div class="b you" data-w="${(100 * you / max).toFixed(1)}"></div></div>
+    <div class="track"><div class="b team" data-w="${(100 * team / max).toFixed(1)}"></div></div>${ahead}</div>`;
+}
+
+function versus(label, game, average) {
+  const diff = game - average, max = Math.max(game, average, .1) * 1.15;
+  const cls = Math.abs(diff) < .05 ? "even" : diff > 0 ? "up" : "down";
+  const txt = cls === "even" ? "= avg" : `${diff > 0 ? "▲" : "▼"} ${one(Math.abs(diff))}`;
+  return `<div class="vs"><div class="lab">${label} <b>${game}</b></div>
+    <div class="bar"><div class="fill" data-w="${(100 * game / max).toFixed(1)}"></div><div class="avg" style="left:calc(${(100 * average / max).toFixed(1)}% - 1.5px)"></div></div>
+    <div class="delta ${cls}">${txt}</div></div>`;
+}
+
+function render(d) {
+  const p = d.player || {}, t = d.team || {}, s = d.season || {}, games = d.games || [], ta = d.teamAverage || {};
+  const team = safeColor(t.color, "#C45A26");
+  const root = document.documentElement.style;
+  const onTeam = contrast(team, "#ffffff") >= 3 ? "#ffffff" : "#111114";
+  root.setProperty("--team", team);
+  root.setProperty("--team-dark", mix(team, "#000000", .38));
+  root.setProperty("--on-team", onTeam);
+  root.setProperty("--accent-l", readableOn(team, "#ffffff"));
+  root.setProperty("--accent-d", readableOn(team, "#1A1C21"));
+  document.title = (p.name || "My") + " · Stats";
+
+  const logo = safeLogo(t.logo);
+  const logoHTML = logo ? `<div class="logo"><img src="${logo}" alt=""></div>`
+    : `<div class="logo letter">${esc((t.initial || t.name || "?").slice(0, 1))}</div>`;
+  const gp = n(s.games);
+  const pills = [p.number ? `#${esc(p.number)}` : "", gp ? `${gp} game${gp === 1 ? "" : "s"}` : "",
+    (s.wins || s.losses) ? `${n(s.wins)}–${n(s.losses)} when playing` : ""].filter(Boolean)
+    .map(x => `<span class="pill">${x}</span>`).join("");
+  const head = `<header class="${onTeam === "#ffffff" ? "" : "on-light"}">${COURT}
+    ${p.number ? `<div class="jersey num-font">${esc(p.number)}</div>` : ""}
+    <div class="wrap">
+      <div class="brand">${logoHTML}<div><div class="brand-name">${esc(t.name)}</div><div class="brand-sub">${esc(t.season ? t.season + " season" : "Player stats")}</div></div></div>
+      <div class="who"><h1>${esc(p.name)}</h1><div class="line">${pills}</div></div>
+    </div></header>`;
+  if (!games.length) {
+    return head + `<main class="wrap"><div class="card"><div class="msg" style="padding:30px 10px">No games here yet. After your next game, your coach sends your stats and they show up here.</div></div></main>`;
+  }
+
+  const avgPts = per(n(s.pts), gp), avgReb = per(n(s.reb), gp), avgAst = per(n(s.ast), gp), avgStl = per(n(s.stl), gp);
+  const honors = badges(s.leaders, "season");
+  const honorsCard = honors ? `<section class="card"><div class="card-title"><h2>Season honors</h2><span class="aside">on your team</span></div>
+      <p class="hint">Where you rank on the team this season.</p>${honors}</section>` : "";
+
+  const g = games[0];
+  const oppColor = safeColor(g.opponentColor, "#5C6370");
+  const latest = `<section class="card">
+      <div class="card-title"><h2>Latest game</h2><span class="aside">${esc(g.dateLabel)}</span></div>
+      <div class="matchup" style="margin-top:8px">
+        <div class="opp-dot" style="background:${oppColor};color:${contrast(oppColor, "#ffffff") >= 3 ? "#fff" : "#111"}">${esc(String(g.opponent || "?").slice(0, 1))}</div>
+        <div class="o"><b>${esc(g.site)} ${esc(g.opponent)}</b><span>${g.result === "W" ? "Win" : g.result === "L" ? "Loss" : "Tie"}</span></div>
+        <div class="result ${esc(g.result)}">${esc(g.result)} ${n(g.ourScore)}–${n(g.theirScore)}</div>
+      </div>
+      <div class="hero">
+        <div class="hero-pts"><span>POINTS</span><b class="num-font">${n(g.pts)}</b></div>
+        <div class="mini">
+          <div class="tile"><b class="num-font">${n(g.reb)}</b><span>REBOUNDS</span></div>
+          <div class="tile"><b class="num-font">${n(g.ast)}</b><span>ASSISTS</span></div>
+          <div class="tile"><b class="num-font">${n(g.stl)}</b><span>STEALS</span></div>
+          <div class="tile"><b class="num-font">${n(g.blk)}</b><span>BLOCKS</span></div>
+        </div>
+      </div>
+      <div class="shotline">
+        <div><strong>${n(g.fgm)}/${n(g.fga)}</strong>FG</div><div><strong>${n(g.tpm)}/${n(g.tpa)}</strong>3PT</div>
+        <div><strong>${n(g.ftm)}/${n(g.fta)}</strong>FT</div><div><strong>${n(g.to)}</strong>TURNOVERS</div>
+      </div>
+      ${g.leaders && g.leaders.length ? `<div class="game-badges">${badges(g.leaders, "game")}</div>` : ""}
+    </section>`;
+
+  const vsCard = gp > 1 ? `<section class="card">
+      <div class="card-title"><h2>Last game vs your average</h2></div>
+      <p class="hint">The bar is last game. The thin line is your season average.</p>
+      <div class="vs-list">${versus("PTS", n(g.pts), avgPts)}${versus("REB", n(g.reb), avgReb)}${versus("AST", n(g.ast), avgAst)}${versus("STL", n(g.stl), avgStl)}</div>
+    </section>` : "";
+
+  const ptsCard = games.length > 1 ? `<section class="card">
+      <div class="card-title"><h2>Points by game</h2><span class="aside">${games.length > 12 ? "Last 12" : games.length + " games"}</span></div>
+      <p class="hint">Each bar is one game. Your newest game is the solid bar.</p>
+      ${pointsChart(games, avgPts)}
+      <div class="legend"><span><i style="background:var(--accent)"></i>Newest game</span><span><i style="background:var(--accent);opacity:.38"></i>Earlier games</span><span><i style="height:0;border-top:2px dashed var(--ink);border-radius:0;vertical-align:3px"></i>Your average ${one(avgPts)}</span></div>
+    </section>` : "";
+
+  const seasonCard = `<section class="card">
+      <div class="card-title"><h2>Season averages</h2><span class="aside">per game</span></div>
+      <div class="season-grid" style="margin-top:10px">
+        <div class="tile main"><b class="num-font">${one(avgPts)}</b><span>POINTS</span></div>
+        <div class="tile"><b class="num-font">${one(avgReb)}</b><span>REBOUNDS</span></div>
+        <div class="tile"><b class="num-font">${one(avgAst)}</b><span>ASSISTS</span></div>
+        <div class="tile"><b class="num-font">${one(avgStl)}</b><span>STEALS</span></div>
+        <div class="tile"><b class="num-font">${one(per(n(s.blk), gp))}</b><span>BLOCKS</span></div>
+        <div class="tile"><b class="num-font">${one(per(n(s.to), gp))}</b><span>TURNOVERS</span></div>
+      </div>
+    </section>`;
+
+  const shootCard = `<section class="card">
+      <div class="card-title"><h2>Shooting</h2><span class="aside">this season</span></div>
+      <p class="hint">How many of your shots went in. A fuller ring is better.</p>
+      <div class="rings">${ring("Field goals", n(s.fgm), n(s.fga))}${ring("3-pointers", n(s.tpm), n(s.tpa))}${ring("Free throws", n(s.ftm), n(s.fta))}</div>
+    </section>`;
+
+  const hasTeam = n(ta.pts) + n(ta.reb) + n(ta.ast) + n(ta.stl) > 0;
+  const teamCard = hasTeam ? `<section class="card">
+      <div class="card-title"><h2>You vs the team</h2><span class="aside">per game</span></div>
+      <p class="hint">Your average next to the average player on your team.</p>
+      <div class="cmp">${compare("Points", avgPts, n(ta.pts))}${compare("Rebounds", avgReb, n(ta.reb))}${compare("Assists", avgAst, n(ta.ast))}${compare("Steals", avgStl, n(ta.stl))}</div>
+      <div class="legend"><span><i style="background:var(--accent)"></i>You</span><span><i style="background:var(--ink3);opacity:.55"></i>Team average</span></div>
+    </section>` : "";
+
+  const rows = games.map(x => {
+    const sd = shortDate(x), led = (x.leaders || []).some(r => r.rank === 1);
+    return `<div class="row" role="button" tabindex="0" aria-expanded="false">
+      <div class="row-top">
+        <div class="d">${esc(sd.m)}<b>${esc(sd.d)}</b></div>
+        <div class="o"><div>${esc(x.site)} ${esc(x.opponent)}${led ? SMALL_STAR : ""}</div>
+          <div class="s"><b>${n(x.pts)}</b> pts · <b>${n(x.reb)}</b> reb · <b>${n(x.ast)}</b> ast</div></div>
+        <div class="r ${esc(x.result)}">${esc(x.result)} ${n(x.ourScore)}–${n(x.theirScore)}${CHEV}</div>
+      </div>
+      <div class="more"><div class="grid">
+        <div><b>${n(x.fgm)}/${n(x.fga)}</b>FG</div><div><b>${n(x.tpm)}/${n(x.tpa)}</b>3PT</div><div><b>${n(x.ftm)}/${n(x.fta)}</b>FT</div><div><b>${n(x.stl)}</b>STL</div>
+        <div><b>${n(x.blk)}</b>BLK</div><div><b>${n(x.oreb)}/${n(x.dreb)}</b>OREB/DREB</div><div><b>${n(x.to)}</b>TO</div><div><b>${n(x.pf)}</b>FOULS</div>
+      </div>${badges(x.leaders, "game")}</div>
+    </div>`;
+  }).join("");
+  const list = `<section class="card"><div class="card-title"><h2>Every game</h2><span class="aside">tap a game</span></div>${rows}</section>`;
+
+  const when = d.updatedAt ? new Date(d.updatedAt).toLocaleDateString(undefined, { month: "short", day: "numeric" }) : "";
+  return head + `<main class="wrap">${latest}${honorsCard}${vsCard}${ptsCard}${seasonCard}${shootCard}${teamCard}${list}
+    <footer>Updated ${esc(when)} by your coach · Coaching Genius</footer></main>`;
+}
+
+// Start the bars and rings from empty so they grow in.
+function animate(app) {
+  requestAnimationFrame(() => requestAnimationFrame(() => {
+    app.querySelectorAll("[data-w]").forEach(el => { el.style.width = el.dataset.w + "%"; });
+    app.querySelectorAll("[data-off]").forEach(el => { el.style.strokeDashoffset = el.dataset.off; });
+  }));
+  app.querySelectorAll(".row").forEach(row => {
+    const toggle = () => { row.classList.toggle("open"); row.setAttribute("aria-expanded", row.classList.contains("open")); };
+    row.addEventListener("click", toggle);
+    row.addEventListener("keydown", e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); toggle(); } });
+  });
+}
+function show(html) { const app = document.getElementById("app"); app.innerHTML = html; animate(app); }
+
+function loadCloudKit() {
+  return new Promise((resolve, reject) => {
+    if (window.CloudKit) return resolve(window.CloudKit);
+    const s = document.createElement("script");
+    s.src = "https://cdn.apple-cloudkit.com/ck/2/cloudkit.js";
+    s.onload = () => resolve(window.CloudKit);
+    s.onerror = reject;
+    document.head.appendChild(s);
+  });
+}
+async function fetchPage(code) {
+  const CK = await loadCloudKit();
+  const dev = param("env") === "dev";
+  CK.configure({ containers: [{
+    containerIdentifier: CLOUD.container,
+    apiTokenAuth: { apiToken: dev ? CLOUD.devToken : CLOUD.token, persist: false },
+    environment: dev ? "development" : "production"
+  }] });
+  const db = CK.getDefaultContainer().publicCloudDatabase;
+  const res = await db.fetchRecords([code]);
+  const rec = res.records && res.records[0];
+  if (!rec || rec.serverErrorCode) return null;
+  if (!rec.fields.kind || rec.fields.kind.value !== "player") return null;
+  return JSON.parse(rec.fields.payload.value);
+}
+
+// Sample data for checking the design (?demo=1). Made-up numbers.
+function demoGame(id, iso, label, site, opp, color, result, us, them, s, lead) {
+  const [pts, fgm, fga, tpm, tpa, ftm, fta, oreb, dreb, ast, stl, blk, to, pf] = s;
+  return { id, date: iso, dateLabel: label, site, opponent: opp, opponentColor: color, result, ourScore: us, theirScore: them,
+    pts, fgm, fga, tpm, tpa, ftm, fta, oreb, dreb, reb: oreb + dreb, ast, stl, blk, to, pf, leaders: lead || [] };
+}
+const DEMO = {"version":2,"updatedAt":"2026-12-07T15:00:00Z","player":{"name":"Lily Deshone","number":"3"},
+  "team":{"name":"Freeland","season":"2025-26","color":"#C45A26","color2":"#1C1C1E","initial":"F","logo":""},
+  "games":[
+    demoGame("a","2026-12-02T19:00:00Z","Dec 2, 2026","vs","Bullock Creek","#1F6B3A","W",49,46,[16,6,11,2,5,2,2,1,6,3,2,0,1,2],
+      [{key:"pts",stat:"Points",rank:1,tied:false,value:16},{key:"reb",stat:"Rebounds",rank:1,tied:true,value:7},{key:"stl",stat:"Steals",rank:2,tied:false,value:2}]),
+    demoGame("b","2026-11-25T19:00:00Z","Nov 25, 2026","@","Essexville Garber","#B3152F","L",38,44,[8,3,9,1,4,1,2,0,3,2,1,1,3,3],
+      [{key:"blk",stat:"Blocks",rank:2,tied:false,value:1}]),
+    demoGame("c","2026-11-21T19:00:00Z","Nov 21, 2026","vs","Swan Valley","#0B4EA2","W",52,40,[12,5,10,0,2,2,4,2,4,4,3,0,2,1],
+      [{key:"ast",stat:"Assists",rank:1,tied:false,value:4}]),
+    demoGame("d","2026-11-18T19:00:00Z","Nov 18, 2026","@","Saginaw Heritage","#5B2A86","L",41,55,[6,2,8,0,3,2,2,1,2,1,0,0,2,4]),
+    demoGame("e","2026-11-14T19:00:00Z","Nov 14, 2026","vs","Midland Dow","#C8102E","W",47,45,[14,5,12,2,6,2,3,0,5,2,2,1,1,2],
+      [{key:"pts",stat:"Points",rank:2,tied:false,value:14}])],
+  "season":{"games":6,"wins":4,"losses":2,"pts":66,"fgm":24,"fga":59,"tpm":5,"tpa":21,"ftm":13,"fta":17,"reb":27,"ast":14,"stl":9,"blk":2,"to":10,
+    "leaders":[{key:"pts",stat:"Points",rank:1,tied:false,value:66},{key:"stl",stat:"Steals",rank:1,tied:false,value:9},
+               {key:"reb",stat:"Rebounds",rank:2,tied:false,value:27},{key:"ast",stat:"Assists",rank:3,tied:true,value:14}]},
+  "teamAverage":{"pts":5.6,"reb":2.9,"ast":1.3,"stl":0.9}};
+
+(async function () {
+  if (param("demo")) { show(render(DEMO)); return; }
+  const code = param("p");
+  if (!/^[a-z0-9]{8,32}$/.test(code)) {
+    show(`<div class="msg">This link is missing its code. Ask your coach to show your QR code again.</div>`);
+    return;
+  }
+  try {
+    const data = await fetchPage(code);
+    show(data ? render(data)
+      : `<div class="msg">No games here yet. After your next game, your coach sends your stats and they show up here.<br><br>Bookmark this page.</div>`);
+  } catch (e) {
+    show(`<div class="msg">Couldn’t load your stats. Check your connection and try again.</div>`);
+  }
+})();
+</script>
+</body>
+</html>
